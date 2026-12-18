@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>릴스 게시 기록</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>릴스 게시 기록</h1>
+    <p>네이버 쇼핑 커넥트 릴스를 올린 날짜·제목·제품·카테고리·링크·내용으로 기록합니다.</p>
+  </header>
+
+  <section class="stats" aria-label="기록 현황">
+    <div><strong id="totalCount">0</strong><span>전체 기록</span></div>
+    <div><strong id="monthCount">0</strong><span>이번 달 게시</span></div>
+    <div><strong id="latestDate">-</strong><span>최근 게시일</span></div>
+  </section>
+
+  <section class="panel">
+    <button id="toggleForm" type="button" class="wide-button">새 기록 추가</button>
+
+    <form id="recordForm" hidden>
+      <input type="hidden" id="recordId">
+      <label>올린 날짜<input id="date" type="date" required></label>
+      <label>카테고리<select id="category" required></select></label>
+      <label>제목<input id="title" type="text" required placeholder="릴스 제목"></label>
+      <label>제품명<input id="product" type="text" required placeholder="제품명"></label>
+      <label>릴스 링크<input id="reelsUrl" type="url" placeholder="https://www.instagram.com/reel/..."></label>
+      <label>구매 링크<input id="purchaseUrl" type="url" placeholder="https://naver.me/..."></label>
+      <label class="wide">내용<textarea id="content" rows="4" placeholder="게시 내용, 특징, 메모"></textarea></label>
+      <div class="actions wide">
+        <button type="submit">저장</button>
+        <button type="button" id="cancelForm" class="ghost">취소</button>
+      </div>
+    </form>
+
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="제품·제목·내용·카테고리 검색">
+      <select id="monthFilter" aria-label="달별 보기"><option value="">모든 달</option></select>
+    </div>
+
+    <div id="categories" class="categories" aria-label="카테고리 분류"></div>
+
+    <form id="loginForm" class="login" hidden>
+      <p id="loginNote">기록 추가·고치기·지우기는 로그인 후 가능합니다. 조회는 로그인 없이 됩니다.</p>
+      <input id="loginEmail" type="email" placeholder="이메일" autocomplete="username">
+      <input id="loginPassword" type="password" placeholder="비밀번호" autocomplete="current-password">
+      <button type="submit">로그인</button>
+      <button type="button" id="logoutButton" class="ghost" hidden>로그아웃</button>
+    </form>
+  </section>
+
+  <section id="cards" class="cards" aria-live="polite"></section>
+  <p id="empty" class="empty" hidden>보여줄 기록이 없습니다.</p>
+  <p id="storageNote" class="note"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
