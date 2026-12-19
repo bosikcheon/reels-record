@@ -65,3 +65,14 @@ on conflict (id) do nothing;
 -- 권한 부여 (2026-12-19 확인 후 추가)
 grant select on public.reels_records to anon, authenticated;
 grant insert, update, delete on public.reels_records to authenticated;
+
+-- 대표 사진 한 장 (2026-12-19 추가)
+alter table public.reels_records add column if not exists image_url text not null default '';
+
+-- Muse가 기록을 넣을 수 있게 추가만 허용 (2026-12-19 행복천님 승인, 고치기·지우기는 로그인한 사람만)
+drop policy if exists "reels_records_anon_insert" on public.reels_records;
+create policy "reels_records_anon_insert"
+  on public.reels_records for insert
+  to anon
+  with check (true);
+grant insert on public.reels_records to anon;

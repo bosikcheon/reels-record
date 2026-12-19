@@ -12,6 +12,7 @@ const seed = [{
   category: "의류",
   reelsUrl: "https://www.instagram.com/reel/DhGEJmzuUGt/",
   purchaseUrl: "https://naver.me/G7NtU1JN",
+  imageUrl: "images/balaclava.jpg",
   content: "50초 릴스, 사진 장면 6개, 특징 나레이션, 네이버 쇼핑 커넥트 고지 포함. 인스타그램 cjsk1126 계정에 게시."
 }];
 
@@ -41,6 +42,7 @@ function fromRow(row) {
     category: row.category || "기타",
     reelsUrl: row.reels_url || "",
     purchaseUrl: row.purchase_url || "",
+    imageUrl: row.image_url || "",
     content: row.content || ""
   };
 }
@@ -52,6 +54,7 @@ function toRow(record) {
     category: record.category,
     reels_url: record.reelsUrl,
     purchase_url: record.purchaseUrl,
+    image_url: record.imageUrl || "",
     content: record.content,
     updated_at: new Date().toISOString()
   };
@@ -127,6 +130,7 @@ function render() {
   $("empty").hidden = shown.length > 0;
   $("cards").innerHTML = shown.map((r) => `
     <article class="card">
+      ${r.imageUrl ? `<img class="cover" src="${esc(r.imageUrl)}" alt="${esc(r.title)} 대표 사진" loading="lazy" onerror="this.remove()">` : ""}
       <span class="badge">${esc(r.date)}</span>
       <span class="badge category-badge">${esc(r.category)}</span>
       <h2>${esc(r.title)}</h2>
@@ -155,6 +159,7 @@ function openForm(record = null) {
   $("product").value = record?.product || "";
   $("reelsUrl").value = record?.reelsUrl || "";
   $("purchaseUrl").value = record?.purchaseUrl || "";
+  $("imageUrl").value = record?.imageUrl || "";
   $("content").value = record?.content || "";
   $("title").focus();
 }
@@ -194,13 +199,22 @@ form.addEventListener("submit", async (event) => {
     product: $("product").value.trim(),
     reelsUrl: $("reelsUrl").value.trim(),
     purchaseUrl: $("purchaseUrl").value.trim(),
+    imageUrl: $("imageUrl").value.trim(),
     content: $("content").value.trim()
   };
   if (db) {
     const query = record.id
       ? db.from("reels_records").update(toRow(record)).eq("id", record.id)
       : db.from("reels_records").insert(toRow(record));
-    const { error } = await query;
+    let { error } = await query;
+    if (error && /image_url/.test(error.message || "")) {
+      const row = toRow(record); delete row.image_url;
+      const retry = record.id
+        ? db.from("reels_records").update(row).eq("id", record.id)
+        : db.from("reels_records").insert(row);
+      ({ error } = await retry);
+      if (!error) alert("기록은 저장됐지만 대표 사진 칸이 아직 없어 사진 주소는 저장되지 않았습니다. SQL을 실행해 주세요.");
+    }
     if (error) { alert(`저장하지 못했습니다: ${error.message}`); return; }
     form.hidden = true;
     await loadRecords();

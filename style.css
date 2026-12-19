@@ -22,6 +22,7 @@ label{display:grid;gap:6px;font-weight:600}
 .login{display:grid;grid-template-columns:1fr 1fr auto auto;gap:10px;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid #eee5d8}
 .login p{grid-column:1/-1;margin:0;color:#666}
 .cards{display:grid;gap:14px;margin-top:16px}
+.cover{display:block;width:100%;max-height:420px;object-fit:cover;border-radius:14px;margin-bottom:14px}
 .card h2{margin:10px 0 6px;font-size:22px}
 .badge{display:inline-block;background:#ffe5e5;color:#9a3412;border-radius:999px;padding:4px 10px;font-weight:700;font-size:14px}
 .category-badge{background:#e8f3e8;color:#27632a;margin-left:6px}
