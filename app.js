@@ -22,8 +22,10 @@ const db = useSupabase
   ? window.supabase.createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY)
   : null;
 
+const PAGE_SIZE = 10;
 let records = [];
 let activeCategory = "";
+let currentPage = 1;
 let session = null;
 const $ = (id) => document.getElementById(id);
 const form = $("recordForm");
@@ -127,8 +129,14 @@ function render() {
     (!q || `${r.title} ${r.product} ${r.category} ${r.content}`.toLowerCase().includes(q))
   );
 
+  const totalPages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+  if (currentPage > totalPages) currentPage = totalPages;
+  if (currentPage < 1) currentPage = 1;
+  const pageItems = shown.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  renderPagination(shown.length, totalPages);
+
   $("empty").hidden = shown.length > 0;
-  $("cards").innerHTML = shown.map((r) => `
+  $("cards").innerHTML = pageItems.map((r) => `
     <article class="card">
       ${r.imageUrl ? `<img class="cover" src="${esc(r.imageUrl)}" alt="${esc(r.title)} 대표 사진" loading="lazy" onerror="this.remove()">` : ""}
       <span class="badge">${esc(r.date)}</span>
@@ -144,6 +152,24 @@ function render() {
         <button type="button" data-delete="${esc(r.id)}">지우기</button>` : ""}
       </div>
     </article>`).join("");
+}
+function renderPagination(total, totalPages) {
+  const nav = $("pagination");
+  if (!nav) return;
+  if (total === 0) { nav.innerHTML = ""; return; }
+  const pages = [];
+  for (let p = 1; p <= totalPages; p++) {
+    if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 2) pages.push(p);
+    else if (pages[pages.length - 1] !== "…") pages.push("…");
+  }
+  nav.innerHTML =
+    `<button type="button" data-page="prev" ${currentPage <= 1 ? "disabled" : ""}>이전</button>` +
+    pages.map((p) => p === "…"
+      ? `<span class="page-info">…</span>`
+      : `<button type="button" data-page="${p}" class="${p === currentPage ? "active" : ""}" aria-current="${p === currentPage ? "page" : "false"}">${p}</button>`
+    ).join("") +
+    `<button type="button" data-page="next" ${currentPage >= totalPages ? "disabled" : ""}>다음</button>` +
+    `<span class="page-info">${currentPage} / ${totalPages} 페이지 · 전체 ${total}개</span>`;
 }
 function openForm(record = null) {
   if (!canWrite()) {
@@ -180,13 +206,23 @@ function renderAuth() {
 $("category").innerHTML = CATEGORIES.map((c) => `<option value="${c}">${c}</option>`).join("");
 $("toggleForm").addEventListener("click", () => openForm());
 $("cancelForm").addEventListener("click", () => { form.hidden = true; });
-$("search").addEventListener("input", render);
-$("monthFilter").addEventListener("change", render);
+$("search").addEventListener("input", () => { currentPage = 1; render(); });
+$("monthFilter").addEventListener("change", () => { currentPage = 1; render(); });
 $("categories").addEventListener("click", (event) => {
   const chip = event.target.closest("[data-category]");
   if (!chip) return;
   activeCategory = chip.dataset.category;
+  currentPage = 1;
   render();
+});
+$("pagination").addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-page]");
+  if (!btn || btn.disabled) return;
+  if (btn.dataset.page === "prev") currentPage -= 1;
+  else if (btn.dataset.page === "next") currentPage += 1;
+  else currentPage = Number(btn.dataset.page);
+  render();
+  $("cards").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
 form.addEventListener("submit", async (event) => {
